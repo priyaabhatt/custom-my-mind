@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Save to Custom Mind</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main id="app">
+    <div class="status" id="status" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span><span id="status-text">Saving…</span>
+    </div>
+    <article class="preview" id="preview" hidden>
+      <div class="thumb" id="thumb"></div>
+      <div class="meta">
+        <div class="type" id="type"></div>
+        <h1 id="title"></h1>
+        <div class="domain muted" id="domain"></div>
+      </div>
+    </article>
+    <div class="tags" id="tags"></div>
+    <form id="form" hidden>
+      <label class="sr-only" for="tag-input">Add tags</label>
+      <input class="input" id="tag-input" placeholder="Add tags, separated by commas" autocomplete="off">
+      <label class="sr-only" for="note">Note</label>
+      <textarea class="input" id="note" rows="3" placeholder="Add a note…"></textarea>
+      <div class="row">
+        <button type="button" class="btn danger" id="undo">Remove</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="open">Open my mind</button>
+        <button type="submit" class="btn primary" id="done">Done</button>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

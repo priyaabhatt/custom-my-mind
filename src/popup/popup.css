@@ -1,0 +1,19 @@
+body { width: 360px; background: var(--surface); }
+#app { padding: 14px; display: grid; gap: 12px; }
+.status { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+.status.ok .dot { background: var(--ok); }
+.status.err .dot { background: var(--danger); }
+.preview { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
+.thumb { width: 72px; height: 72px; border-radius: 10px; background: var(--surface-2) center/cover no-repeat; }
+.meta { min-width: 0; }
+.type { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 600; }
+h1 { font: 600 15px/1.3 var(--serif); margin: 2px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.domain { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags:empty { display: none; }
+.tag button { border: 0; background: none; padding: 0 0 0 2px; color: inherit; opacity: 0.6; }
+form { display: grid; gap: 8px; }
+textarea { resize: vertical; }
+.row { display: flex; gap: 8px; align-items: center; }
+.spacer { flex: 1; }
