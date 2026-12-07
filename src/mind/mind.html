@@ -9,40 +9,68 @@
   <link rel="stylesheet" href="mind.css">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand"><img src="../../icons/icon48.png" alt="" width="22" height="22"> custom mind</div>
-    <nav aria-label="Views">
-      <button class="nav-item" data-view="all">Everything <span class="count" id="count-all"></span></button>
-      <button class="nav-item" data-view="pinned">Top of mind <span class="count" id="count-pinned"></span></button>
-      <button class="nav-item" data-view="todo">To read and watch</button>
-      <button class="nav-item" data-view="trash">Trash <span class="count" id="count-trash"></span></button>
-    </nav>
-    <div class="nav-heading">
-      <span>Spaces</span>
-      <button class="icon-btn" id="new-space" aria-label="New space" title="New space">+</button>
-    </div>
-    <nav aria-label="Spaces" id="spaces"></nav>
-    <div class="sidebar-foot">
-      <button class="nav-item" id="open-serendipity">Serendipity</button>
-      <button class="nav-item" id="open-settings">Settings and backup</button>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="top">
+  <header class="top">
+    <div class="topbar">
+      <a class="brand" href="mind.html" aria-label="Custom Mind home"><img src="../../icons/icon48.png" alt="" width="32" height="32"></a>
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <label class="sr-only" for="q">Search my mind</label>
-        <input id="q" type="search" placeholder="Search my mind…" autocomplete="off" spellcheck="false">
-        <kbd>/</kbd>
+        <input id="q" type="search" placeholder="Search my mind" autocomplete="off" spellcheck="false">
+        <button class="search-icon" id="open-filters" aria-label="Filter by type and colour" aria-expanded="false" title="Filter by type and colour">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
+        <button class="search-icon" id="open-composer" aria-label="Write a note" title="Write a note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
       </div>
+      <div class="menu-wrap">
+        <button class="avatar-btn" id="open-menu" aria-label="More" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button role="menuitem" id="open-serendipity">Serendipity</button>
+          <button role="menuitem" data-view="trash">Trash <span class="count" id="count-trash"></span></button>
+          <button role="menuitem" id="open-settings">Settings and backup</button>
+        </div>
+      </div>
+    </div>
+    <div class="filter-panel" id="filter-panel" hidden>
       <div class="filters" id="filters" aria-label="Filter by type"></div>
       <div class="colors" id="colors" aria-label="Filter by colour"></div>
-    </header>
+    </div>
+    <nav class="tabs" aria-label="Views and spaces">
+      <div class="tabs-scroll" id="tabs">
+        <button class="tab" data-view="all">All</button>
+        <button class="tab" data-view="pinned">Top of mind</button>
+        <button class="tab" data-view="todo">Reading list</button>
+        <span id="spaces" class="tab-group"></span>
+        <button class="tab add" id="new-space" aria-label="New space" title="New space">+ New space</button>
+      </div>
+      <button class="tabs-next" id="tabs-next" aria-label="Scroll tabs" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="main">
     <h2 class="view-title" id="view-title"></h2>
     <section class="grid" id="grid" aria-live="polite"></section>
     <p class="empty" id="empty" hidden></p>
   </main>
+
+  <dialog id="composer" class="small-dialog" aria-label="New note">
+    <form method="dialog" id="composer-form">
+      <h3>New note</h3>
+      <textarea class="input" name="text" rows="7" placeholder="Write anything… use #tags and [[links to other pins]]" required></textarea>
+      <div class="row">
+        <span class="muted hint">Ctrl+Enter to save</span>
+        <span class="spacer"></span>
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" value="save">Save note</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="drop-hint" id="drop-hint" hidden>Drop to save</div>
 

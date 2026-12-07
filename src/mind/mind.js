@@ -91,29 +91,28 @@ function visibleItems() {
 // ---------- rendering ----------
 
 function render() {
-  renderSidebar();
+  renderTabs();
   renderFilters();
   renderGrid();
 }
 
-function renderSidebar() {
-  $('count-all').textContent = state.items.length || '';
-  const pinned = state.items.filter((i) => i.pinned != null).length;
-  $('count-pinned').textContent = pinned || '';
+function renderTabs() {
   $('count-trash').textContent = state.trash.length || '';
-  for (const b of document.querySelectorAll('.sidebar [data-view]')) {
+  $('spaces').replaceChildren(...state.spaces.map((s) => h('button', {
+    class: 'tab', 'data-view': `space:${s.id}`,
+    onclick: () => setView(`space:${s.id}`),
+    ondblclick: () => editSpace(s),
+    title: s.query ? `Smart space: ${s.query}. Double-click to edit.` : 'Double-click to edit',
+  }, s.name, s.query ? h('span', { class: 'smart', 'aria-label': '(smart)' }, '✦') : null)));
+  for (const b of document.querySelectorAll('.tab[data-view], .menu [data-view]')) {
     b.setAttribute('aria-current', String(b.dataset.view === state.view));
   }
-  $('spaces').replaceChildren(...state.spaces.map((s) => {
-    const n = state.items.filter((i) => i.spaces?.includes(s.id)).length;
-    const btn = h('button', {
-      class: 'nav-item', 'data-view': `space:${s.id}`, 'aria-current': String(state.view === `space:${s.id}`),
-      onclick: () => setView(`space:${s.id}`),
-      ondblclick: () => editSpace(s),
-      title: s.query ? `Smart space: ${s.query}` : 'Double-click to edit',
-    }, h('span', {}, s.name, ' ', s.query ? h('span', { class: 'smart' }, '✦') : null), h('span', { class: 'count' }, s.query ? '' : n || ''));
-    return btn;
-  }));
+  updateTabsArrow();
+}
+
+function updateTabsArrow() {
+  const el = $('tabs');
+  $('tabs-next').hidden = el.scrollWidth - el.clientWidth - el.scrollLeft < 8;
 }
 
 function renderFilters() {
@@ -121,7 +120,7 @@ function renderFilters() {
   const counts = new Map();
   for (const i of items) counts.set(i.type, (counts.get(i.type) || 0) + 1);
   const types = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  $('filters').replaceChildren(...(types.length > 1 ? types : []).map(([type, n]) =>
+  $('filters').replaceChildren(...types.map(([type, n]) =>
     h('button', {
       class: 'chip', 'aria-pressed': String(state.type === type),
       onclick: () => { state.type = state.type === type ? null : type; render(); },
@@ -135,71 +134,92 @@ function renderFilters() {
       'aria-pressed': String(state.color === c),
       onclick: () => { state.color = state.color === c ? null : c; render(); },
     })));
+  const active = !!(state.type || state.color);
+  $('open-filters').style.color = active ? 'var(--accent)' : '';
 }
 
-const VIEW_TITLES = { all: '', pinned: 'Top of mind', todo: 'To read and watch', trash: 'Trash' };
+function toggleFilters(open = $('filter-panel').hidden) {
+  $('filter-panel').hidden = !open;
+  $('open-filters').setAttribute('aria-expanded', String(open));
+}
+
+const VIEW_TITLES = { all: '', pinned: 'Top of mind', todo: 'Reading list', trash: 'Trash' };
 
 function renderGrid() {
   const items = visibleItems();
   const space = state.view.startsWith('space:') ? state.spaces.find((s) => s.id === state.view.slice(6)) : null;
   $('view-title').textContent = space ? space.name : VIEW_TITLES[state.view] || '';
-  const showComposer = !state.q && !state.type && !state.color && (state.view === 'all' || space);
-  const cards = items.slice(0, 600).map(card);
-  $('grid').replaceChildren(...(showComposer ? [composer(space)] : []), ...cards);
+  $('grid').replaceChildren(...items.slice(0, 600).map(card));
   const empty = $('empty');
-  empty.hidden = items.length > 0 || showComposer;
+  empty.hidden = items.length > 0;
   if (!items.length) {
-    empty.hidden = false;
     empty.textContent = state.q ? `Nothing matches “${state.q}”. Try fewer words, or search by tag:, type:, color: or domain:.`
       : state.view === 'trash' ? 'The trash is empty. Removed items stay here for 30 days.'
-      : state.view === 'pinned' ? 'Nothing pinned yet. Open any card and choose “Pin to top of mind”.'
-      : space ? 'This space is empty. Open a card and add it here, or give the space a smart rule.'
-      : 'Your mind is empty. Save a page with the toolbar button or Ctrl+Shift+S, right-click an image or a highlighted quote, or write a note above.';
+      : state.view === 'pinned' ? 'Nothing pinned yet. Open any pin and choose “Pin to top of mind”.'
+      : space ? 'This space is empty. Open a pin and add it here, or give the space a smart rule.'
+      : 'Your mind is empty. Save a page with the toolbar button or Ctrl+Shift+S, right-click an image or a highlighted quote, or press + to write a note.';
   }
 }
 
-function composer(space) {
-  const ta = h('textarea', { placeholder: 'Write a note…  Use #tags and [[links to other cards]]', 'aria-label': 'New note', rows: 3 });
-  const save = async () => {
-    const text = ta.value.trim();
-    if (!text) return;
-    const tags = [...text.matchAll(/(^|\s)#([\p{L}\p{N}_-]{2,30})/gu)].map((m) => m[2].toLowerCase());
-    await saveNote({ text, tags, spaces: space && !space.query ? [space.id] : [] });
-    ta.value = '';
-    await refresh();
-    toast('Note saved');
-  };
-  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } });
-  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; });
-  return h('div', { class: 'composer' }, ta,
-    h('div', { class: 'row' }, h('span', { class: 'hint muted' }, 'Ctrl+Enter to save'), h('button', { class: 'btn primary', onclick: save }, 'Save note')));
+// ---------- new note ----------
+
+let composerSpace = null;
+function openComposer() {
+  composerSpace = state.view.startsWith('space:') ? state.spaces.find((s) => s.id === state.view.slice(6) && !s.query) : null;
+  $('composer-form').reset();
+  $('composer').showModal();
 }
+$('open-composer').onclick = openComposer;
+$('composer-form').elements.text.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('composer').close('save'); }
+});
+$('composer').addEventListener('close', async () => {
+  const text = $('composer-form').elements.text.value.trim();
+  if ($('composer').returnValue !== 'save' || !text) return;
+  const tags = [...text.matchAll(/(^|\s)#([\p{L}\p{N}_-]{2,30})/gu)].map((m) => m[2].toLowerCase());
+  await saveNote({ text, tags, spaces: composerSpace ? [composerSpace.id] : [] });
+  $('composer').returnValue = '';
+  await refresh();
+  toast('Note saved');
+});
+
+// ---------- pins ----------
+
+const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 
 function card(item) {
   const img = thumbUrl(item);
-  const kindLabel = h('div', { class: 'kind' }, TYPE_LABELS[item.type] || item.type, item.pinned != null ? h('span', { class: 'pin', title: 'Top of mind' }, '●') : null);
-  const foot = h('div', { class: 'foot' },
-    item.favicon ? h('img', { src: item.favicon, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : null,
-    h('span', {}, item.domain || new Date(item.created).toLocaleDateString()),
-    item.price ? h('span', { class: 'price' }, item.price) : null);
-  let inner;
+  const open = () => openDetail(item.id);
+  let media;
   if (item.kind === 'quote') {
-    inner = h('div', { class: 'body' }, h('blockquote', {}, item.text), foot);
+    media = h('div', { class: 'pin-tile' }, h('blockquote', {}, `“${item.text}”`), item.author ? h('span', { class: 'kind' }, item.author) : null);
   } else if (item.kind === 'note') {
-    inner = h('div', { class: 'body' }, kindLabel, h('div', { class: 'text' }, item.text));
-  } else if (item.kind === 'image') {
-    inner = img ? h('img', { src: img, alt: item.title, loading: 'lazy', style: aspect(item) }) : h('div', { class: 'body' }, h('h3', {}, item.title));
+    media = h('div', { class: 'pin-tile' }, h('span', { class: 'kind' }, 'Note'), h('div', { class: 'note-text' }, item.text));
+  } else if (img) {
+    media = h('img', { src: img, alt: item.title, loading: 'lazy', style: aspect(item) });
   } else {
-    inner = [
-      img ? h('img', { src: img, alt: '', loading: 'lazy', style: aspect(item) }) : null,
-      h('div', { class: 'body' }, kindLabel, h('h3', {}, item.title), !img && item.summary ? h('p', {}, item.summary) : null, foot),
-    ];
+    media = h('div', { class: 'pin-tile' }, h('span', { class: 'kind' }, TYPE_LABELS[item.type] || item.type),
+      h('h3', {}, item.title), item.summary ? h('p', {}, item.summary) : null);
   }
-  return h('button', {
-    class: `card ${item.kind} ${item.completed ? 'done' : ''}`,
-    onclick: () => openDetail(item.id),
-    'aria-label': `${TYPE_LABELS[item.type] || item.type}: ${item.title}`,
-  }, inner);
+  const link = item.url || item.sourceUrl;
+  const badge = link && item.domain ? h('a', {
+    class: 'pin-badge', href: link, target: '_blank', rel: 'noopener', tabindex: '-1',
+    onclick: (e) => e.stopPropagation(),
+  }, `↗ ${item.domain}`) : null;
+  const flag = item.pinned != null ? h('span', { class: 'pin-flag', title: 'Top of mind' }, 'Top') : null;
+  const more = h('button', { class: 'pin-more', 'aria-label': `More about ${item.title}`, onclick: open });
+  more.innerHTML = DOTS;
+  const showCaption = item.kind !== 'note' && item.kind !== 'quote';
+  return h('div', { class: `pin ${item.kind} ${item.completed ? 'done' : ''}` },
+    h('div', {
+      class: 'pin-media', role: 'button', tabindex: '0', onclick: open,
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } },
+      'aria-label': `${TYPE_LABELS[item.type] || item.type}: ${item.title}`,
+    }, media, flag, badge),
+    showCaption ? h('div', { class: 'pin-caption' },
+      h('span', { class: 'title', title: item.title }, item.title),
+      item.price ? h('span', { class: 'price' }, item.price) : null,
+      more) : null);
 }
 
 function aspect(item) {
@@ -346,7 +366,7 @@ function renderDetail(item) {
       aiRow,
       h('div', {}, h('h4', {}, 'Tags'), tags),
       item.colors?.length ? h('div', {}, h('h4', {}, 'Colours'), h('div', { class: 'swatches' }, ...item.colors.map((c) =>
-        h('button', { class: 'swatch', style: { background: c.hex }, title: c.name, 'aria-label': `Find ${c.name} items`, onclick: () => { closeDetail(); state.color = c.name; render(); } })))) : null,
+        h('button', { class: 'swatch', style: { background: c.hex }, title: c.name, 'aria-label': `Find ${c.name} items`, onclick: () => { closeDetail(); state.color = c.name; toggleFilters(true); render(); } })))) : null,
       h('div', {}, h('h4', {}, 'Spaces'), spaceChips),
       item.kind !== 'note' ? h('div', {}, h('h4', {}, 'Note'), note) : null,
       linked.length ? h('div', { class: 'linked' }, h('h4', {}, 'Linked'), ...linked.map((l) => h('a', { onclick: () => openDetail(l.id) }, l.title))) : null,
@@ -480,7 +500,7 @@ function openSerendipity() {
         h('span', { class: 'spacer' }),
         h('button', { class: 'btn', onclick: () => d.close() }, 'Stop'),
         h('button', { class: 'btn primary', onclick: async () => { await updateItem(item.id, { bumped: Date.now() }); await refresh(); idx++; show(); } }, 'Keep'))));
-    d.querySelector('.card').onclick = () => { d.close(); openDetail(item.id); };
+    d.querySelector('.pin-media').onclick = () => { d.close(); openDetail(item.id); };
   };
   show();
   d.showModal();
@@ -666,7 +686,7 @@ document.addEventListener('paste', (e) => {
 let toastTimer;
 function toast(text, actionLabel, action) {
   const el = $('toast');
-  el.replaceChildren(h('span', {}, text), actionLabel ? h('button', { onclick: () => { el.hidden = true; action(); } }, actionLabel) : null);
+  el.replaceChildren(...[h('span', {}, text), actionLabel ? h('button', { onclick: () => { el.hidden = true; action(); } }, actionLabel) : null].filter(Boolean));
   el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
@@ -691,7 +711,27 @@ function setQuery(q) {
   render();
 }
 
-for (const b of document.querySelectorAll('.sidebar [data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
+for (const b of document.querySelectorAll('.tab[data-view], .menu [data-view]')) b.addEventListener('click', () => { closeMenu(); setView(b.dataset.view); });
+
+// ---------- header menu, filters and tab scrolling ----------
+
+function closeMenu() {
+  $('menu').hidden = true;
+  $('open-menu').setAttribute('aria-expanded', 'false');
+}
+$('open-menu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = $('menu').hidden;
+  $('menu').hidden = !open;
+  $('open-menu').setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.menu-wrap')) closeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+$('menu').addEventListener('click', (e) => { if (e.target.closest('button')) closeMenu(); });
+$('open-filters').onclick = () => toggleFilters();
+$('tabs').addEventListener('scroll', updateTabsArrow, { passive: true });
+window.addEventListener('resize', updateTabsArrow);
+$('tabs-next').onclick = () => $('tabs').scrollBy({ left: 320 });
 
 let qTimer;
 $('q').addEventListener('input', (e) => {
