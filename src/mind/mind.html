@@ -11,33 +11,23 @@
 <body>
   <header class="top">
     <div class="topbar">
-      <a class="brand" href="mind.html" aria-label="Custom Mind home"><img src="../../icons/icon48.png" alt="" width="32" height="32"></a>
+      <span class="top-spacer" aria-hidden="true"></span>
       <div class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <label class="sr-only" for="q">Search my mind</label>
         <input id="q" type="search" placeholder="Search my mind" autocomplete="off" spellcheck="false">
-        <button class="search-icon" id="open-filters" aria-label="Filter by type and colour" aria-expanded="false" title="Filter by type and colour">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-        </button>
-        <button class="search-icon" id="open-composer" aria-label="Write a note" title="Write a note">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
       </div>
       <div class="menu-wrap">
-        <button class="avatar-btn" id="open-menu" aria-label="More" aria-haspopup="menu" aria-expanded="false">
-          <span class="avatar" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <button class="more-btn" id="open-menu" aria-label="More options" title="More options" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
         </button>
         <div class="menu" id="menu" role="menu" hidden>
+          <button role="menuitem" id="open-composer">Write a note</button>
           <button role="menuitem" id="open-serendipity">Serendipity</button>
           <button role="menuitem" data-view="trash">Trash <span class="count" id="count-trash"></span></button>
           <button role="menuitem" id="open-settings">Settings and backup</button>
         </div>
       </div>
-    </div>
-    <div class="filter-panel" id="filter-panel" hidden>
-      <div class="filters" id="filters" aria-label="Filter by type"></div>
-      <div class="colors" id="colors" aria-label="Filter by colour"></div>
     </div>
     <nav class="tabs" aria-label="Views and spaces">
       <div class="tabs-scroll" id="tabs">

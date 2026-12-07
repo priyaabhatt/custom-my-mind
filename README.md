@@ -26,7 +26,7 @@ A private, auto-organised place for everything you save from the web: pages, art
 - Search from the address bar: type **`cm`**, a space, then your query.
 
 **Views**
-- A clean, image-first layout: a centred search bar, a row of tabs for your views and spaces, and an edge-to-edge masonry grid of pins with captions underneath. Hover a pin to see its source.
+- A clean, image-first layout: a centred search bar, a row of tabs for your views and spaces, and an edge-to-edge masonry grid of pins in staggered heights with captions underneath. Hover a pin to see its source.
 - **All** of your saves.
 - **Top of mind**: items you pin.
 - **Reading list**: articles, videos, books and music you haven't marked done.
@@ -34,7 +34,7 @@ A private, auto-organised place for everything you save from the web: pages, art
 - **Serendipity**: rediscover old saves one at a time, then keep them or let them go.
 - **Linked cards**: write `[[Card title]]` in a note to link two cards. Both sides show the link.
 - **Trash** keeps deleted items for 30 days. Find it, Serendipity and Settings in the menu at the top right.
-- Press **+** in the search bar to write a note, and the filter button to narrow by type or colour.
+- Write a note from the ⋯ menu at the top right. Narrow results by typing filters like `type:recipe` or `color:blue` in the search bar.
 
 ![A card opened](docs/screenshots/detail.png)
 

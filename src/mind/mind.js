@@ -4,7 +4,6 @@ import {
 } from '../lib/db.js';
 import { search } from '../lib/query.js';
 import { TYPE_LABELS, mergeTags } from '../lib/tagger.js';
-import { COLOR_NAMES } from '../lib/color.js';
 import { saveNote, saveImage, savePage, buildPage, retag } from '../lib/save.js';
 import { parseHtmlMeta } from '../lib/html-meta.js';
 import {
@@ -92,7 +91,6 @@ function visibleItems() {
 
 function render() {
   renderTabs();
-  renderFilters();
   renderGrid();
 }
 
@@ -113,34 +111,6 @@ function renderTabs() {
 function updateTabsArrow() {
   const el = $('tabs');
   $('tabs-next').hidden = el.scrollWidth - el.clientWidth - el.scrollLeft < 8;
-}
-
-function renderFilters() {
-  const items = baseItems();
-  const counts = new Map();
-  for (const i of items) counts.set(i.type, (counts.get(i.type) || 0) + 1);
-  const types = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  $('filters').replaceChildren(...types.map(([type, n]) =>
-    h('button', {
-      class: 'chip', 'aria-pressed': String(state.type === type),
-      onclick: () => { state.type = state.type === type ? null : type; render(); },
-    }, TYPE_LABELS[type] || type, h('span', { class: 'n' }, n))));
-
-  const colorsPresent = new Set(items.flatMap((i) => (i.colors || []).map((c) => c.name)));
-  const swatchHex = { red: '#d9433b', orange: '#ef8a2f', yellow: '#f2cd3c', green: '#4c9a52', teal: '#2a9d99', blue: '#3a6fd8', purple: '#8250c4', pink: '#e57aa8', brown: '#8a5a3b', black: '#1b1b1b', gray: '#9a9a9a', white: '#f4f4f4' };
-  $('colors').replaceChildren(...COLOR_NAMES.filter((c) => colorsPresent.has(c)).map((c) =>
-    h('button', {
-      class: 'swatch', style: { background: swatchHex[c] }, title: c, 'aria-label': `Only ${c} items`,
-      'aria-pressed': String(state.color === c),
-      onclick: () => { state.color = state.color === c ? null : c; render(); },
-    })));
-  const active = !!(state.type || state.color);
-  $('open-filters').style.color = active ? 'var(--accent)' : '';
-}
-
-function toggleFilters(open = $('filter-panel').hidden) {
-  $('filter-panel').hidden = !open;
-  $('open-filters').setAttribute('aria-expanded', String(open));
 }
 
 const VIEW_TITLES = { all: '', pinned: 'Top of mind', todo: 'Reading list', trash: 'Trash' };
@@ -192,13 +162,13 @@ function card(item) {
   const open = () => openDetail(item.id);
   let media;
   if (item.kind === 'quote') {
-    media = h('div', { class: 'pin-tile' }, h('blockquote', {}, `“${item.text}”`), item.author ? h('span', { class: 'kind' }, item.author) : null);
+    media = h('div', { class: 'pin-tile', style: tileHeight(item) }, h('blockquote', {}, `“${item.text}”`), item.author ? h('span', { class: 'kind' }, item.author) : null);
   } else if (item.kind === 'note') {
-    media = h('div', { class: 'pin-tile' }, h('span', { class: 'kind' }, 'Note'), h('div', { class: 'note-text' }, item.text));
+    media = h('div', { class: 'pin-tile', style: tileHeight(item) }, h('span', { class: 'kind' }, 'Note'), h('div', { class: 'note-text' }, item.text));
   } else if (img) {
     media = h('img', { src: img, alt: item.title, loading: 'lazy', style: aspect(item) });
   } else {
-    media = h('div', { class: 'pin-tile' }, h('span', { class: 'kind' }, TYPE_LABELS[item.type] || item.type),
+    media = h('div', { class: 'pin-tile', style: tileHeight(item) }, h('span', { class: 'kind' }, TYPE_LABELS[item.type] || item.type),
       h('h3', {}, item.title), item.summary ? h('p', {}, item.summary) : null);
   }
   const link = item.url || item.sourceUrl;
@@ -222,11 +192,19 @@ function card(item) {
       more) : null);
 }
 
+// Pins get a stable, varied shape (from their id) so the grid has a staggered rhythm.
+const SHAPES = [2 / 3, 3 / 4, 4 / 5, 1, 9 / 16, 3 / 5, 5 / 4, 7 / 10];
+const TILE_HEIGHTS = [150, 190, 230, 270, 320];
+function hash(str) {
+  let x = 0;
+  for (const ch of String(str)) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
+  return x;
+}
 function aspect(item) {
-  const s = item.imageSize;
-  if (!s?.width || !s?.height) return null;
-  const ratio = Math.min(Math.max(s.width / s.height, 0.5), 3);
-  return { aspectRatio: String(ratio), objectFit: 'cover' };
+  return { aspectRatio: String(SHAPES[hash(item.id) % SHAPES.length]), objectFit: 'cover' };
+}
+function tileHeight(item) {
+  return { minHeight: `${TILE_HEIGHTS[hash(item.id + 't') % TILE_HEIGHTS.length]}px` };
 }
 
 // ---------- detail ----------
@@ -366,7 +344,7 @@ function renderDetail(item) {
       aiRow,
       h('div', {}, h('h4', {}, 'Tags'), tags),
       item.colors?.length ? h('div', {}, h('h4', {}, 'Colours'), h('div', { class: 'swatches' }, ...item.colors.map((c) =>
-        h('button', { class: 'swatch', style: { background: c.hex }, title: c.name, 'aria-label': `Find ${c.name} items`, onclick: () => { closeDetail(); state.color = c.name; toggleFilters(true); render(); } })))) : null,
+        h('button', { class: 'swatch', style: { background: c.hex }, title: c.name, 'aria-label': `Find ${c.name} items`, onclick: () => { closeDetail(); setQuery(`color:${c.name}`); } })))) : null,
       h('div', {}, h('h4', {}, 'Spaces'), spaceChips),
       item.kind !== 'note' ? h('div', {}, h('h4', {}, 'Note'), note) : null,
       linked.length ? h('div', { class: 'linked' }, h('h4', {}, 'Linked'), ...linked.map((l) => h('a', { onclick: () => openDetail(l.id) }, l.title))) : null,
@@ -728,7 +706,6 @@ $('open-menu').addEventListener('click', (e) => {
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu-wrap')) closeMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 $('menu').addEventListener('click', (e) => { if (e.target.closest('button')) closeMenu(); });
-$('open-filters').onclick = () => toggleFilters();
 $('tabs').addEventListener('scroll', updateTabsArrow, { passive: true });
 window.addEventListener('resize', updateTabsArrow);
 $('tabs-next').onclick = () => $('tabs').scrollBy({ left: 320 });

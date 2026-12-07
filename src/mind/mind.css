@@ -6,13 +6,10 @@ body { min-height: 100vh; }
 /* ---------- header ---------- */
 .top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 20px 0; }
 .topbar { display: grid; grid-template-columns: 1fr minmax(0, 720px) 1fr; align-items: center; gap: 16px; }
-.brand { justify-self: start; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
-.brand:hover { background: var(--surface-2); }
-.brand img { border-radius: 9px; }
 .search {
   min-width: 0;
   display: flex; align-items: center; gap: 12px;
-  height: 56px; padding: 0 10px 0 22px; border-radius: 999px;
+  height: 56px; padding: 0 22px; border-radius: 999px;
   border: 1.5px solid var(--line); background: var(--bg);
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
@@ -23,24 +20,18 @@ body { min-height: 100vh; }
 .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 18px; }
 .search input::placeholder { color: var(--ink-3); }
 .search input::-webkit-search-cancel-button { display: none; }
-.search-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; flex: none; }
-.search-icon:hover, .search-icon[aria-expanded="true"] { background: var(--surface-2); }
-.search-icon svg { width: 22px; height: 22px; }
 .menu-wrap { justify-self: end; position: relative; }
-.avatar-btn { display: flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px; border-radius: 999px; }
-.avatar-btn:hover { background: var(--surface-2); }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a9a9f5, var(--accent) 70%); }
-.avatar-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.more-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; }
+.more-btn:hover, .more-btn[aria-expanded="true"] { background: var(--surface-2); }
+.more-btn svg { width: 22px; height: 22px; fill: var(--ink); }
 .menu {
   position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 8px;
-  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-lg); display: grid;
+  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-lg); display: grid; z-index: 20;
 }
 .menu button { display: flex; justify-content: space-between; border: 0; background: none; text-align: left; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
 .menu button:hover { background: var(--surface-2); }
 .count { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 400; }
 
-.filter-panel { max-width: 720px; margin: 12px auto 0; display: grid; gap: 10px; justify-items: center; }
-.filters, .colors { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .chip {
   border: 0; background: var(--surface-2); border-radius: 999px;
   padding: 6px 14px; font-size: 14px; font-weight: 500; min-height: 34px;
@@ -93,7 +84,7 @@ body { min-height: 100vh; }
 }
 .pin-media:hover .pin-badge, .pin-media:focus-visible .pin-badge { opacity: 1; transform: none; }
 .pin-flag { position: absolute; right: 10px; top: 10px; z-index: 1; background: rgba(255,255,255,0.92); color: #111; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; }
-.pin-tile { padding: 22px 20px; display: grid; gap: 10px; min-height: 120px; }
+.pin-tile { padding: 22px 20px; display: grid; gap: 10px; min-height: 120px; align-content: start; }
 .pin-tile .kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); font-weight: 700; }
 .pin-tile h3 { margin: 0; font: 600 19px/1.25 var(--serif); overflow-wrap: anywhere; }
 .pin-tile p { margin: 0; color: var(--ink-2); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
@@ -189,13 +180,11 @@ dialog[open] { animation: pop 180ms ease; }
 @media (max-width: 760px) {
   .top { padding: 10px 12px 0; }
   .topbar { grid-template-columns: auto 1fr auto; gap: 8px; }
-  .brand { display: none; }
+  .top-spacer { display: none; }
   .topbar { grid-template-columns: 1fr auto; }
-  .search { padding-right: 4px; gap: 6px; }
-  .search-icon { width: 36px; height: 36px; }
+  .search { padding: 0 16px; }
   .search { height: 48px; padding-left: 16px; }
   .search input { font-size: 16px; }
-  .avatar { width: 32px; height: 32px; }
   .tabs-scroll { padding: 0 4px; }
   .tab { font-size: 15px; }
   .main { padding: 4px 10px 48px; }
